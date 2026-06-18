@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SciWrite AI</title>
+    <style>
+        @import url('[https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap)');
+        *,*::before,*::after { box-sizing: border-box; }
+        html,body { margin:0; padding:0; background:#080b14!important; font-family:'Inter',sans-serif; color:#c9d1e0; height:100%; display:flex; }
+        
+        /* Layout */
+        .sidebar { width: 300px; background:#0d1020!important; border-right:1px solid rgba(255,255,255,0.06)!important; padding: 0; flex-shrink: 0; height: 100vh; overflow-y: auto; }
+        .main-content { flex-grow: 1; padding: 0 40px 40px; height: 100vh; overflow-y: auto; }
+        
+        /* Sidebar Components */
+        .sci-logo{display:flex;align-items:center;gap:10px;padding:22px 20px 16px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:18px}
+        .sci-logo-icon{width:34px;height:34px;background:linear-gradient(135deg,#5b8df5,#9b5de5);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+        .sci-logo-text{font-size:1.05rem;font-weight:700;color:#eef0f8;letter-spacing:-0.01em}
+        .sci-logo-badge{font-size:0.58rem;font-weight:600;background:linear-gradient(90deg,#5b8df5,#9b5de5);color:#fff;padding:2px 7px;border-radius:20px;letter-spacing:0.08em;text-transform:uppercase}
+        .sb-label{font-size:0.67rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:#3d4566;padding:14px 20px 5px}
+        .sidebar-section { padding: 0 20px 15px; }
+        .sidebar input[type="file"], .sidebar select, .sidebar input[type="range"] { width: 100%; background:#0f1322; border:1px solid rgba(255,255,255,0.08); border-radius:8px; color:#c9d1e0; padding: 8px; margin-top: 5px; }
+        .sidebar-radio { display: flex; flex-direction: column; gap: 8px; margin-top: 5px;}
+        .sidebar-radio label { font-size: 0.85rem; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .sidebar-help { font-size:0.75rem; color:#5a6380; margin-top:4px; }
+        .sidebar-divider { height: 1px; background: rgba(255,255,255,0.05); margin: 20px 0; }
+        
+        /* Main Typography & Hero */
+        .hero-wrap{padding:36px 0 24px;border-bottom:1px solid rgba(255,255,255,0.05);margin-bottom:28px}
+        .hero-eyebrow{font-size:0.7rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:#5b8df5;margin-bottom:10px}
+        .hero-h1{font-family:'Playfair Display',Georgia,serif;font-size:2.6rem;font-weight:700;line-height:1.1;background:linear-gradient(135deg,#d4deff 0%,#a78bfa 50%,#f472b6 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:10px}
+        .hero-sub{font-size:1rem;color:#5a6380;max-width:620px;line-height:1.6}
+        .stat-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+        .stat-pill{display:inline-flex;align-items:center;gap:7px;background:rgba(91,141,245,0.08);border:1px solid rgba(91,141,245,0.2);border-radius:20px;padding:5px 13px;font-size:0.78rem;font-weight:500;color:#7ba4f5}
+        
+        /* Tabs */
+        .tabs { display: flex; border-bottom: 1px solid rgba(255,255,255,0.07); margin-bottom: 20px; }
+        .tab-btn { font-size:0.8rem; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; color:#3d4566; padding:10px 20px; border:none; border-bottom:2px solid transparent; background:transparent; cursor:pointer; transition:all 0.15s; }
+        .tab-btn:hover { color:#7ba4f5; }
+        .tab-btn.active { color:#a78bfa; border-bottom:2px solid #a78bfa; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        /* Section Headers */
+        .sec-header{display:flex;align-items:center;gap:9px;margin-bottom:18px; margin-top: 20px;}
+        .sec-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+        .sec-icon-blue{background:rgba(91,141,245,0.15)}
+        .sec-icon-purple{background:rgba(155,93,229,0.15)}
+        .sec-icon-green{background:rgba(52,211,153,0.15)}
+        .sec-icon-pink{background:rgba(244,114,182,0.15)}
+        .sec-title{font-size:1rem;font-weight:600;color:#c9d1e0}
+        .sec-sub{font-size:0.78rem;color:#404866;margin-top:1px}
+        
+        /* Forms */
+        .form-group { margin-bottom: 20px; }
+        label { display:block; font-size:0.78rem; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; color:#4f5878; margin-bottom:8px; }
+        input[type="text"], input[type="email"], textarea, select { width:100%; background:#0f1322; border:1px solid rgba(255,255,255,0.08); border-radius:8px; color:#c9d1e0; font-size:0.87rem; padding:12px; transition:border-color 0.15s; font-family: 'Inter', sans-serif;}
+        input[type="text"]:focus, textarea:focus { outline:none; border-color:rgba(91,141,245,0.5); box-shadow:0 0 0 3px rgba(91,141,245,0.08); }
+        .help-text { font-size: 0.75rem; color: #5a6380; margin-top: 6px; display: block; }
+        
+        /* Grid Layouts */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        
+        /* Tables (Authors) */
+        table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+        th, td { text-align: left; padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        th { font-size: 0.78rem; color: #4f5878; text-transform: uppercase; font-weight: 600; }
+        .btn-small { background: #1a2035; color: #c9d1e0; border: 1px solid rgba(255,255,255,0.1); padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;}
+        .btn-small:hover { background: #232a45; }
+        
+        /* Cards */
+        .card{background:#0f1322;border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:20px 22px;margin-bottom:16px}
+        .card-sm{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);border-radius:9px;padding:14px 16px;margin-bottom:12px}
+        
+        /* Buttons */
+        .btn-primary { background:linear-gradient(135deg,#4f78d6 0%,#7c3aed 100%); color:#fff; border:none; border-radius:9px; padding:0.8rem 1.8rem; font-size:0.95rem; font-weight:700; letter-spacing:0.04em; transition:all 0.2s; box-shadow:0 4px 20px rgba(124,58,237,0.3); cursor: pointer; width: 100%; display: block; text-align: center; }
+        .btn-primary:hover:not(:disabled) { opacity:0.92; transform:translateY(-1px); }
+        .btn-primary:disabled { opacity:0.35; box-shadow:none; cursor:not-allowed; }
+        
+        /* Results / Status */
+        .gen-status-bar{display:flex;align-items:center;gap:10px;background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.25);border-radius:10px;padding:12px 16px;margin-bottom:20px}
+        .gen-status-dot{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399;flex-shrink:0}
+        .gen-status-text{font-size:0.82rem;font-weight:600;color:#34d399}
+        .gen-status-meta{font-size:0.78rem;color:#404866;margin-left:auto}
+        
+        /* Download Cards */
+        .dl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px; }
+        .dl-card{background:#0f1322;border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:18px 20px}
+        .dl-card-title{font-size:0.85rem;font-weight:700;color:#c9d1e0;margin-bottom:4px}
+        .dl-card-meta{font-size:0.75rem;color:#404866;margin-bottom:14px}
+        .btn-dl { width: 100%; background:#0f1322; color:#7ba4f5; border:1px solid rgba(91,141,245,0.3); border-radius:9px; padding: 10px; font-weight:600; cursor: pointer; transition:all 0.15s; }
+        .btn-dl:hover { background:rgba(91,141,245,0.1); border-color:#7ba4f5; transform:translateY(-1px); }
+        .overleaf-cta{display:inline-flex;align-items:center;justify-content:center; width:100%; gap:8px; background:rgba(71,181,75,0.1); border:1px solid rgba(71,181,75,0.3); border-radius:8px; padding:10px 14px; font-size:0.85rem; font-weight:600; color:#47b54b; text-decoration:none; transition: all 0.15s;}
+        .overleaf-cta:hover { background:rgba(71,181,75,0.2); }
+        
+        .code-preview { background: #080b14; border: 1px solid rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; font-family: monospace; font-size: 0.75rem; overflow-x: auto; white-space: pre-wrap; margin-top: 10px; color: #a78bfa;}
+        
+        /* Loader */
+        .loader { border: 3px solid rgba(255,255,255,0.1); border-top: 3px solid #7c3aed; border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; display: inline-block; vertical-align: middle; margin-right: 10px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        #loading_state { display: none; margin-top: 20px; }
+        #results_container { display: none; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<form id="sciform" style="display: contents;">
+    <div class="sidebar">
+        <div class="sci-logo">
+            <div class="sci-logo-icon">&#128300;</div>
+            <div><div class="sci-logo-text">SciWrite AI</div></div>
+            <div class="sci-logo-badge">v2.0</div>
+        </div>
+        
+        <div class="sidebar-section">
+            <div class="sb-label">Document Layout</div>
+            <div class="sidebar-radio">
+                <label><input type="radio" name="layout" value="Single Column" checked onchange="updateEstimates()"> Single Column</label>
+                <label><input type="radio" name="layout" value="Double Column" onchange="updateEstimates()"> Double Column</label>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sb-label">Paper Length</div>
+            <input type="range" name="pages" id="pages_slider" min="4" max="20" value="8" oninput="updateEstimates()">
+            <div class="sidebar-help" id="length_estimate">~3,600 words &nbsp;&middot;&nbsp; ~8 pages</div>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sb-label">Target Venue</div>
+            <select name="venue">
+                <option>NeurIPS</option>
+                <option>ICML</option>
+                <option>ICLR</option>
+                <option>CVPR</option>
+                <option>ACL</option>
+                <option>Nature</option>
+                <option>Science</option>
+                <option>IEEE Transactions</option>
+                <option>AAAI</option>
+                <option>ECCV</option>
+                <option>EMNLP</option>
+                <option>Custom / Unspecified</option>
+            </select>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sb-label">Upload Figures</div>
+            <input type="file" name="figures" multiple accept=".png,.jpg,.jpeg">
+        </div>
+
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-section">
+            <div style="font-size:0.7rem;color:#2e3450;line-height:1.9;padding:0 4px;">
+                <b style="color:#3d4566;">Workflow</b><br>
+                1 &middot; Fill Metadata &amp; Context<br>
+                2 &middot; Set length in sidebar<br>
+                3 &middot; Generate Paper<br>
+                4 &middot; Download .tex + .pdf<br>
+                5 &middot; Or open in Overleaf
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="hero-wrap">
+            <div class="hero-eyebrow">AI-Powered Academic Writing</div>
+            <div class="hero-h1">SciWrite AI</div>
+            <div class="hero-sub">Transform research notes into full-length, publication-ready papers. Gemini writes every section &mdash; equations, citations, tables &mdash; then compiles to PDF.</div>
+            <div class="stat-row">
+                <div class="stat-pill">&#128300; Gemini 2.0 Flash</div>
+                <div class="stat-pill">&#128208; LaTeX + pdflatex</div>
+                <div class="stat-pill">&#128196; Up to 20 pages</div>
+                <div class="stat-pill">&#127963; 8 major venues</div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button type="button" class="tab-btn active" onclick="switchTab(event, 'tab_meta')">&#128203; Metadata</button>
+            <button type="button" class="tab-btn" onclick="switchTab(event, 'tab_ctx')">&#128300; Research Context</button>
+            <button type="button" class="tab-btn" onclick="switchTab(event, 'tab_bib')">&#128218; Bibliography</button>
+            <button type="button" class="tab-btn" onclick="switchTab(event, 'tab_gen')">&#128640; Generate & Export</button>
+        </div>
+
+        <div id="tab_meta" class="tab-content active">
+            <div class="sec-header">
+                <div class="sec-icon sec-icon-blue">&#128203;</div>
+                <div><div class="sec-title">Document Metadata</div><div class="sec-sub">Title, authors, affiliations and keywords</div></div>
+            </div>
+            
+            <div class="form-group">
+                <label>Paper Title</label>
+                <input type="text" name="title" value="Deep Multimodal Fusion for Robust Temporal Sequence Modelling in Noisy Environments">
+                <span class="help-text">Full paper title. Special chars are auto-escaped for LaTeX.</span>
+            </div>
+
+            <div class="form-group">
+                <label>Keywords (comma-separated)</label>
+                <input type="text" name="keywords" value="multimodal learning, temporal modelling, attention mechanisms, deep learning">
+                <span class="help-text">Used in PDF metadata and shown under the title.</span>
+            </div>
+
+            <hr style="border-color: rgba(255,255,255,0.05); margin: 30px 0;">
+
+            <div class="sec-header">
+                <div class="sec-icon sec-icon-purple">&#128101;</div>
+                <div><div class="sec-title">Authors</div><div class="sec-sub">Add or remove rows below</div></div>
+            </div>
+
+            <table id="authors_table">
+                <thead>
+                    <tr>
+                        <th>Full Name</th>
+                        <th>Affiliation</th>
+                        <th>Email Address</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="authors_body">
+                    <tr>
+                        <td><input type="text" name="author_name[]" value="Alice J. Researcher" required></td>
+                        <td><input type="text" name="author_affil[]" value="MIT CSAIL, Cambridge, MA, USA"></td>
+                        <td><input type="email" name="author_email[]" value="aresearcher@mit.edu"></td>
+                        <td><button type="button" class="btn-small" onclick="removeAuthor(this)">X</button></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" name="author_name[]" value="Bob K. Scholar"></td>
+                        <td><input type="text" name="author_affil[]" value="Stanford NLP Group, Stanford, CA, USA"></td>
+                        <td><input type="email" name="author_email[]" value="bscholar@stanford.edu"></td>
+                        <td><button type="button" class="btn-small" onclick="removeAuthor(this)">X</button></td>
+                    </tr>
+                </tbody>
+            </table>
+            <button type="button" class="btn-small" onclick="addAuthor()">+ Add Author</button>
+        </div>
+
+        <div id="tab_ctx" class="tab-content">
+            <div class="sec-header">
+                <div class="sec-icon sec-icon-green">&#128300;</div>
+                <div><div class="sec-title">Research Context</div><div class="sec-sub">Notes or bullet points &mdash; Gemini expands everything into full academic prose</div></div>
+            </div>
+            
+            <div class="grid-2">
+                <div>
+                    <div class="form-group">
+                        <label>Abstract Goals & Contributions</label>
+                        <textarea name="abstract_goals" rows="6" placeholder="* Novel cross-modal attention architecture..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Methodology</label>
+                        <textarea name="methodology_notes" rows="8" placeholder="* Dual-stream encoder: visual (ViT-L) + textual (BERT-large)..."></textarea>
+                    </div>
+                </div>
+                <div>
+                    <div class="form-group">
+                        <label>Introduction & Background</label>
+                        <textarea name="intro_bg" rows="6" placeholder="* Multimodal learning surged since ViLBERT (2019)..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Results & Experimental Data</label>
+                        <textarea name="results_data" rows="8" placeholder="* Ours 89.4% vs CLIP 85.2% on MSR-VTT R@1..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Additional Notes / Special Instructions (optional)</label>
+                <textarea name="extra_notes" rows="3" placeholder="e.g. Emphasise efficiency, add limitations subsection..."></textarea>
+            </div>
+        </div>
+
+        <div id="tab_bib" class="tab-content">
+            <div class="sec-header">
+                <div class="sec-icon sec-icon-pink">&#128218;</div>
+                <div><div class="sec-title">Bibliography</div><div class="sec-sub">Paste raw BibTeX &mdash; cite keys are auto-extracted and given to Gemini</div></div>
+            </div>
+            <div class="form-group">
+                <textarea name="bibtex_entries" rows="18" placeholder="@inproceedings{vaswani2017attention,&#10;  title     = {Attention Is All You Need},&#10;  author    = {Vaswani, Ashish and others},&#10;  booktitle = {NeurIPS},&#10;  year      = {2017},&#10;}"></textarea>
+            </div>
+            <p style="font-size: 0.8rem; color: #5a6380;">Gemini will invent plausible cite keys if none are supplied or augment them with live arXiv records.</p>
+        </div>
+
+        <div id="tab_gen" class="tab-content">
+            <div class="sec-header">
+                <div class="sec-icon sec-icon-blue">&#128640;</div>
+                <div><div class="sec-title">Generate & Export</div><div class="sec-sub">One click &rarr; full paper &middot; LaTeX source &middot; compiled PDF</div></div>
+            </div>
+            
+            <div style="max-width: 400px; margin-bottom: 20px;">
+                <button type="button" class="btn-primary" onclick="generatePaper()" id="generate_btn">&#10024; Generate Full Paper</button>
+            </div>
+
+            <div id="loading_state" class="card">
+                <div style="font-size:1rem; font-weight:600; margin-bottom:10px;">
+                    <div class="loader"></div> Synthesizing Academic Pipeline...
+                </div>
+                <div style="font-size:0.85rem; color:#5a6380;">
+                    Executing sequential Gemini generation logic. This usually takes 20-60 seconds.<br><br>
+                    <i>Note: If deployed on Vercel Hobby, this request may fail after 10s due to serverless timeout constraints. Use a local environment or Vercel Pro for full execution.</i>
+                </div>
+            </div>
+
+            <div id="error_state" style="display:none; background:rgba(248,113,113,0.1); border:1px solid #f87171; border-radius:10px; padding:15px; margin-top:20px; color:#fca5a5;"></div>
+
+            <div id="results_container">
+                <div class="gen-status-bar">
+                    <div class="gen-status-dot"></div>
+                    <div class="gen-status-text">Paper ready</div>
+                    <div class="gen-status-meta" id="result_meta"></div>
+                </div>
+
+                <h3>📥 Downloads</h3>
+                <div class="dl-grid">
+                    <div class="dl-card">
+                        <div class="dl-card-title">📝 LaTeX Source</div>
+                        <div class="dl-card-meta">.tex file &middot; single source file</div>
+                        <button type="button" class="btn-dl" onclick="downloadFile('tex')">📥 Download .tex Only</button>
+                    </div>
+                    
+                    <div class="dl-card">
+                        <div class="dl-card-title">📦 Overleaf Ready Bundle</div>
+                        <div class="dl-card-meta">.zip file &middot; Includes all graphs & citations</div>
+                        <button type="button" class="btn-dl" onclick="downloadFile('zip')">📥 Download Project ZIP</button>
+                    </div>
+                    
+                    <div class="dl-card">
+                        <div class="dl-card-title">🌐 Open in Overleaf</div>
+                        <div class="dl-card-meta">Edit, compile &amp; share online</div>
+                        <a class="overleaf-cta" href="[https://www.overleaf.com/project/new/upload](https://www.overleaf.com/project/new/upload)" target="_blank">↗ New Overleaf Project</a>
+                        <div style="font-size:0.65rem; color:#5a6380; margin-top:10px; text-align:center;">Click 'Upload' on Overleaf and drag the Project ZIP bundle straight in.</div>
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 30px;">Raw LaTeX Source</h3>
+                <div class="code-preview" id="latex_preview"></div>
+            </div>
+            
+        </div>
+    </div>
+</form>
+
+<form id="download_form" method="POST" target="_blank" style="display:none;">
+    <input type="hidden" name="data" id="download_data">
+</form>
+
+<script>
+    let globalTexBase64 = "";
+    let globalZipBase64 = "";
+
+    // Tabs
+    function switchTab(evt, tabId) {
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        evt.currentTarget.classList.add('active');
+    }
+
+    // Dynamic Author Table
+    function addAuthor() {
+        const tbody = document.getElementById('authors_body');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td><input type="text" name="author_name[]" placeholder="Full Name" required></td>
+            <td><input type="text" name="author_affil[]" placeholder="Affiliation"></td>
+            <td><input type="email" name="author_email[]" placeholder="Email"></td>
+            <td><button type="button" class="btn-small" onclick="removeAuthor(this)">X</button></td>
+        `;
+        tbody.appendChild(tr);
+    }
+    
+    function removeAuthor(btn) {
+        btn.closest('tr').remove();
+    }
+
+    // Sidebar Estimates Update
+    function updateEstimates() {
+        const pages = document.getElementById('pages_slider').value;
+        const layout = document.querySelector('input[name="layout"]:checked').value;
+        const wpp = layout === 'Double Column' ? 600 : 450;
+        const totalWords = pages * wpp;
+        document.getElementById('length_estimate').innerHTML = `~${totalWords.toLocaleString()} words &nbsp;&middot;&nbsp; ~${pages} pages`;
+    }
+
+    // Main API Call
+    async function generatePaper() {
+        const btn = document.getElementById('generate_btn');
+        const form = document.getElementById('sciform');
+        const loader = document.getElementById('loading_state');
+        const results = document.getElementById('results_container');
+        const errBox = document.getElementById('error_state');
+        
+        btn.disabled = true;
+        loader.style.display = 'block';
+        results.style.display = 'none';
+        errBox.style.display = 'none';
+        
+        const formData = new FormData(form);
+        
+        try {
+            const res = await fetch('/api/generate', { method: 'POST', body: formData });
+            const data = await res.json();
+            
+            loader.style.display = 'none';
+            btn.disabled = false;
+            
+            if (data.success) {
+                results.style.display = 'block';
+                document.getElementById('result_meta').innerHTML = `${data.total_words.toLocaleString()} words &middot; 8 sections compiled.`;
+                document.getElementById('latex_preview').textContent = data.latex_src;
+                
+                // Store base64 encoded data to submit for standard download route 
+                // (safe for stateless Vercel environments without session storage limits)
+                globalTexBase64 = btoa(unescape(encodeURIComponent(data.latex_src)));
+                globalZipBase64 = data.zip_base64;
+                
+            } else {
+                errBox.style.display = 'block';
+                errBox.textContent = `Error: ${data.error}`;
+            }
+        } catch (err) {
+            loader.style.display = 'none';
+            btn.disabled = false;
+            errBox.style.display = 'block';
+            errBox.textContent = `Network or Timeout Error: ${err.message}. If on Vercel Hobby, you may have hit the 10s execution limit.`;
+        }
+    }
+
+    // Download Handler using Hidden Form (preserves state perfectly in serverless)
+    function downloadFile(type) {
+        const dlForm = document.getElementById('download_form');
+        const dlInput = document.getElementById('download_data');
+        
+        dlForm.action = `/api/download/${type}`;
+        if (type === 'tex') {
+            dlInput.value = globalTexBase64;
+        } else if (type === 'zip') {
+            dlInput.value = globalZipBase64;
+        }
+        
+        dlForm.submit();
+    }
+</script>
+
+</body>
+</html>
